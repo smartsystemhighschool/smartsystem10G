@@ -1,0 +1,714 @@
+<!DOCTYPE html>
+<html lang="km">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ប្រព័ន្ធគ្រប់គ្រង និងស្រង់ពិន្ទុសិស្ស - ថ្នាក់ទី 10G វិទ្យាល័យបាភ្នំ</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Kantumruy Pro & Moul -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Kantumruy+Pro:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&family=Moul&display=swap" rel="stylesheet">
+    <!-- SheetJS (XLSX) for real Excel Export -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <!-- ExcelJS & FileSaver for Styled Excel Tables & Live Formulas -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.3.0/exceljs.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/FileSaver.js/2.0.5/FileSaver.min.js"></script>
+    <!-- html2canvas for Saving Table as High-Res Image -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <!-- jsPDF for Generating PDF Score Report -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <style>
+        body {
+            font-family: 'Kantumruy Pro', sans-serif;
+            background: radial-gradient(circle at 12% 15%, #dbeafe 0%, transparent 45%),
+                        radial-gradient(circle at 88% 20%, #e0e7ff 0%, transparent 45%),
+                        radial-gradient(circle at 50% 88%, #fce7f3 0%, transparent 50%),
+                        #eef2f6;
+            background-attachment: fixed;
+            min-height: 100vh;
+        }
+        .font-moul {
+            font-family: 'Moul', serif;
+        }
+
+        /* Translucent Frosted Glass Surfaces */
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.62);
+            backdrop-filter: blur(26px) saturate(185%);
+            -webkit-backdrop-filter: blur(26px) saturate(185%);
+            border: 1px solid rgba(255, 255, 255, 0.78);
+            box-shadow: 0 12px 36px -8px rgba(15, 23, 42, 0.08), inset 0 1px 1px rgba(255, 255, 255, 0.9);
+        }
+
+        .glass-header {
+            background: rgba(255, 255, 255, 0.68);
+            backdrop-filter: blur(30px) saturate(200%);
+            -webkit-backdrop-filter: blur(30px) saturate(200%);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.85);
+            box-shadow: 0 8px 30px -10px rgba(15, 23, 42, 0.07);
+        }
+
+        .glass-card {
+            background: rgba(255, 255, 255, 0.58);
+            backdrop-filter: blur(22px) saturate(180%);
+            -webkit-backdrop-filter: blur(22px) saturate(180%);
+            border: 1px solid rgba(255, 255, 255, 0.82);
+            box-shadow: 0 8px 24px -6px rgba(30, 41, 59, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+        }
+
+        /* Fluid Water-like Touch & Ripple Interaction */
+        .liquid-btn {
+            position: relative;
+            overflow: hidden;
+            transition: transform 0.36s cubic-bezier(0.22, 1.35, 0.36, 1),
+                        box-shadow 0.32s cubic-bezier(0.22, 1, 0.36, 1),
+                        background-color 0.25s ease;
+            will-change: transform;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .liquid-btn:hover {
+            transform: translateY(-2px) scale(1.018);
+        }
+        .liquid-btn:active {
+            transform: scale(0.94, 0.96);
+            transition: transform 0.12s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .water-ripple {
+            position: absolute;
+            border-radius: 50%;
+            transform: scale(0);
+            background: radial-gradient(circle, rgba(255, 255, 255, 0.72) 0%, rgba(147, 197, 253, 0.35) 55%, rgba(255, 255, 255, 0) 75%);
+            pointer-events: none;
+            animation: ripple-expand 0.68s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+        @keyframes ripple-expand {
+            0% {
+                transform: scale(0);
+                opacity: 0.95;
+            }
+            100% {
+                transform: scale(3.2);
+                opacity: 0;
+            }
+        }
+
+        /* Smooth Gate Entrance */
+        @keyframes floatIn {
+            0% { opacity: 0; transform: translateY(18px) scale(0.97); }
+            100% { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        .animate-float-in {
+            animation: floatIn 0.45s cubic-bezier(0.22, 1.25, 0.36, 1) forwards;
+        }
+
+        /* Remove light/white background from logos seamlessly */
+        .logo-cutout {
+            mix-blend-mode: multiply;
+            filter: contrast(1.06) saturate(1.08);
+        }
+
+        /* Intro Logo Collide & Merge Animations */
+        @keyframes slideCollideLeft {
+            0% { opacity: 0; transform: translateX(-140px) scale(0.75) rotate(-10deg); }
+            65% { opacity: 1; transform: translateX(12px) scale(1.06) rotate(3deg); }
+            82% { transform: translateX(-5px) scale(0.98) rotate(-1deg); }
+            100% { opacity: 1; transform: translateX(0) scale(1) rotate(0deg); }
+        }
+        @keyframes slideCollideRight {
+            0% { opacity: 0; transform: translateX(140px) scale(0.75) rotate(10deg); }
+            65% { opacity: 1; transform: translateX(-12px) scale(1.06) rotate(-3deg); }
+            82% { transform: translateX(5px) scale(0.98) rotate(1deg); }
+            100% { opacity: 1; transform: translateX(0) scale(1) rotate(0deg); }
+        }
+        @keyframes collisionSpark {
+            0% { opacity: 0; transform: scale(0.3); }
+            45% { opacity: 1; transform: scale(1.25); }
+            100% { opacity: 0; transform: scale(1.85); }
+        }
+        .animate-collide-left {
+            animation: slideCollideLeft 0.85s cubic-bezier(0.22, 1.25, 0.36, 1) forwards;
+        }
+        .animate-collide-right {
+            animation: slideCollideRight 0.85s cubic-bezier(0.22, 1.25, 0.36, 1) forwards;
+        }
+        .animate-collision-spark {
+            animation: collisionSpark 0.8s ease-out forwards;
+        }
+
+        /* Floating MoEYS Emblem during 1-100% Counter */
+        @keyframes gentleFloat {
+            0%, 100% { transform: translateY(0px) rotate(0deg) scale(1); }
+            50% { transform: translateY(-10px) rotate(2deg) scale(1.04); }
+        }
+        .animate-gentle-float {
+            animation: gentleFloat 2.8s ease-in-out infinite;
+        }
+
+        /* Guided Tour Spotlight Ring */
+        .tour-highlight {
+            position: relative;
+            z-index: 62 !important;
+            background: #ffffff !important;
+            color: #0f172a !important;
+            backdrop-filter: none !important;
+            -webkit-backdrop-filter: none !important;
+            box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.75), 0 0 0 9px rgba(191, 219, 254, 0.7), 0 16px 36px rgba(15, 23, 42, 0.28) !important;
+            border-radius: 18px;
+            transition: box-shadow 0.25s ease, transform 0.25s ease;
+        }
+
+        /* Crisp Solid Glass Surface for Guided Tour Popover */
+        .tour-popover-card {
+            background: rgba(255, 255, 255, 0.98) !important;
+            backdrop-filter: blur(12px) saturate(140%) !important;
+            -webkit-backdrop-filter: blur(12px) saturate(140%) !important;
+            border: 1.5px solid rgba(147, 197, 253, 0.9) !important;
+            box-shadow: 0 20px 45px -10px rgba(15, 23, 42, 0.35), 0 0 0 1px rgba(255, 255, 255, 1) !important;
+        }
+
+        /* Custom Scrollbar for Table */
+        .table-container::-webkit-scrollbar {
+            height: 10px;
+            width: 10px;
+        }
+        .table-container::-webkit-scrollbar-track {
+            background: rgba(241, 245, 249, 0.6);
+            border-radius: 6px;
+        }
+        .table-container::-webkit-scrollbar-thumb {
+            background: rgba(148, 163, 184, 0.55);
+            border-radius: 6px;
+        }
+        .table-container::-webkit-scrollbar-thumb:hover {
+            background: rgba(100, 116, 139, 0.75);
+        }
+
+        /* Score input styling */
+        .score-input {
+            width: 52px;
+            text-align: center;
+            border: 1px solid transparent;
+            border-radius: 10px;
+            padding: 4px 2px;
+            background: rgba(255, 255, 255, 0.45);
+            transition: all 0.22s cubic-bezier(0.22, 1.25, 0.36, 1);
+            font-weight: 600;
+        }
+        .score-input:hover {
+            border-color: rgba(148, 163, 184, 0.6);
+            background: rgba(255, 255, 255, 0.9);
+            transform: scale(1.03);
+        }
+        .score-input:focus {
+            outline: none;
+            border-color: #2563eb;
+            background: #ffffff;
+            transform: scale(1.06);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.2);
+        }
+        /* Remove number arrows */
+        input[type=number]::-webkit-inner-spin-button, 
+        input[type=number]::-webkit-outer-spin-button { 
+            -webkit-appearance: none; 
+            margin: 0; 
+        }
+        input[type=number] {
+            -moz-appearance: textfield;
+        }
+
+        /* Print Media Query - Formats strictly for A4 Landscape Printing */
+        @media print {
+            @page {
+                size: A4 landscape;
+                margin: 8mm;
+            }
+            body {
+                background: white !important;
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+            .no-print {
+                display: none !important;
+            }
+            .print-only {
+                display: block !important;
+            }
+            .print-container, .glass-panel, .glass-card {
+                background: white !important;
+                backdrop-filter: none !important;
+                box-shadow: none !important;
+                border: none !important;
+                padding: 0 !important;
+                margin: 0 !important;
+                width: 100% !important;
+                max-width: 100% !important;
+            }
+            .table-container {
+                overflow: visible !important;
+                max-height: none !important;
+                border: 1px solid #000 !important;
+            }
+            table {
+                width: 100% !important;
+                border-collapse: collapse !important;
+                font-size: 9pt !important;
+            }
+            th, td {
+                border: 1px solid #000 !important;
+                padding: 3px 4px !important;
+            }
+            .score-input {
+                border: none !important;
+                background: transparent !important;
+                width: 100% !important;
+                padding: 0 !important;
+                font-size: 9pt !important;
+            }
+            .sticky-col {
+                position: static !important;
+                background: transparent !important;
+            }
+        }
+    </style>
+</head>
+<body class="text-slate-800 antialiased selection:bg-blue-200 selection:text-blue-950">
+
+    <!-- Animated Startup Splash Screen (1-100% Counter + Logo Collision) -->
+    <div id="startup-splash-screen" class="no-print fixed inset-0 z-[100] flex items-center justify-center p-4 bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-100 transition-opacity duration-500">
+        <div class="max-w-xl w-full text-center px-4">
+            
+            <!-- Stage 1: Initial Logo & 1 - 100% Counter -->
+            <div id="splash-stage-1" class="flex flex-col items-center justify-center transition-all duration-400">
+                <div class="relative w-32 h-32 sm:w-36 sm:h-36 flex items-center justify-center mb-5">
+                    <div class="absolute inset-0 rounded-full bg-blue-400/20 blur-2xl animate-pulse"></div>
+                    <img id="splash-first-logo"
+                        src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTGhF6H4Sh-URRKzPAKGM5zdtyjO8m0b2AwecjS5UXDkI6FK76SW77pOiQa&s=10"
+                        alt="Logo ចាប់ផ្តើម"
+                        class="w-28 h-28 sm:w-32 sm:h-32 object-contain logo-cutout relative z-10 transition-transform duration-300 scale-100"
+                        onerror="this.style.display='none'">
+                </div>
+
+                <!-- 1 - 100% Counter Display -->
+                <div class="font-moul text-2xl sm:text-3xl text-blue-900 tracking-wider mb-3">
+                    <span id="splash-counter-num">1</span>%
+                </div>
+
+                <!-- Floating Clickable Ministry of Education Emblem -->
+                <a href="https://moeys.gov.kh/kh" target="_blank" rel="noopener noreferrer"
+                    title="ចូលទៅកាន់គេហទំព័រក្រសួងអប់រំ យុវជន និងកីឡា (moeys.gov.kh)"
+                    class="animate-gentle-float group inline-flex flex-col items-center justify-center my-2 p-2.5 rounded-3xl hover:bg-white/60 transition cursor-pointer">
+                    <img src="https://upload.wikimedia.org/wikipedia/commons/4/4a/Emblem_of_the_Ministry_of_Education%2C_Youth_and_Sport_%28Cambodia%29.svg?utm_source=en.wikipedia.org&utm_campaign=index&utm_content=original"
+                        alt="ក្រសួងអប់រំ យុវជន និងកីឡា"
+                        class="w-20 h-20 sm:w-24 sm:h-24 object-contain logo-cutout group-hover:scale-110 transition-transform duration-300"
+                        onerror="this.style.display='none'">
+                    <span class="text-[11px] font-bold text-blue-800/90 group-hover:text-blue-950 mt-1 flex items-center gap-1">
+                        <span>ក្រសួងអប់រំ យុវជន និងកីឡា</span>
+                        <i data-lucide="external-link" class="w-3 h-3"></i>
+                    </span>
+                </a>
+
+                <!-- Sleek Progress Bar -->
+                <div class="w-64 sm:w-72 h-2.5 bg-white/80 rounded-full overflow-hidden shadow-inner border border-blue-200/70 p-0.5 mt-1">
+                    <div id="splash-progress-bar" class="h-full w-[1%] rounded-full bg-gradient-to-r from-blue-600 via-indigo-600 to-sky-500 transition-all duration-75"></div>
+                </div>
+                <p class="text-xs sm:text-sm font-semibold text-slate-600 mt-3">កំពុងដំណើរការប្រព័ន្ធ...</p>
+            </div>
+
+            <!-- Stage 2: NGS Logo & MoEYS Emblem Collide Together -->
+            <div id="splash-stage-2" class="hidden flex-col items-center justify-center">
+                <div class="relative flex items-center justify-center gap-3 sm:gap-5 mb-6 py-2">
+                    <!-- Collision Flash Ring -->
+                    <div id="splash-spark" class="hidden absolute w-24 h-24 rounded-full bg-amber-300/50 blur-xl pointer-events-none"></div>
+
+                    <!-- NGS Logo (Left) -->
+                    <div id="splash-ngs-wrap" class="w-28 h-28 sm:w-32 sm:h-32 flex items-center justify-center">
+                        <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSCiC1Bx65_07tUn-MCcZYWSgrVGd3Uz1FXpohA_Ggk5NxJIlesNfLA6z5o&s=10"
+                            alt="សាលារៀនជំនាន់ថ្មី"
+                            class="w-24 h-24 sm:w-28 sm:h-28 object-contain logo-cutout"
+                            onerror="this.style.display='none'">
+                    </div>
+
+                    <!-- Ministry of Education Emblem (Right) -->
+                    <div id="splash-moeys-wrap" class="w-28 h-28 sm:w-32 sm:h-32 flex items-center justify-center">
+                        <img src="https://upload.wikimedia.org/wikipedia/commons/4/4a/Emblem_of_the_Ministry_of_Education%2C_Youth_and_Sport_%28Cambodia%29.svg"
+                            alt="ក្រសួងអប់រំ យុវជន និងកីឡា"
+                            class="w-24 h-24 sm:w-28 sm:h-28 object-contain logo-cutout"
+                            onerror="this.style.display='none'">
+                    </div>
+                </div>
+
+                <div id="splash-ngs-title" class="opacity-0 transition-all duration-500 translate-y-2">
+                    <h2 class="font-moul text-base sm:text-xl text-blue-950 leading-relaxed">
+                        ប្រព័ន្ធរៀបចំតាមសាលារៀនជំនាន់ថ្មី
+                    </h2>
+                    <p class="text-xs sm:text-sm font-bold text-indigo-800 mt-1">
+                        វិទ្យាល័យបាភ្នំ • ថ្នាក់ទី 10G
+                    </p>
+                </div>
+
+                <!-- Enter System Button (Appears after logo collision) -->
+                <div id="splash-enter-btn-wrap" class="mt-6 opacity-0 translate-y-3 pointer-events-none transition-all duration-500">
+                    <button onclick="enterSystemFromSplash()"
+                        class="liquid-btn px-7 py-3 rounded-full bg-gradient-to-r from-blue-600 via-indigo-600 to-sky-600 hover:from-blue-500 hover:to-indigo-500 text-white font-bold text-sm sm:text-base shadow-xl shadow-blue-600/30 border border-white/60 inline-flex items-center gap-2.5">
+                        <span>ចូលទៅប្រព័ន្ធ</span>
+                        <i data-lucide="arrow-right-circle" class="w-5 h-5"></i>
+                    </button>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Subject Entry Selector Screen (Shown Immediately on Entry) -->
+    <div id="subject-entry-gate" class="no-print fixed inset-0 z-50 overflow-y-auto bg-slate-900/25 backdrop-blur-2xl flex items-center justify-center p-4 sm:p-6 transition-opacity duration-300">
+        <div class="glass-panel animate-float-in max-w-4xl w-full rounded-[32px] p-6 sm:p-8 relative">
+            <div class="text-center mb-6">
+                <div class="inline-flex items-center justify-center w-16 h-16 rounded-[22px] bg-gradient-to-br from-blue-600 to-indigo-600 text-white shadow-lg shadow-blue-500/25 mb-3">
+                    <i data-lucide="graduation-cap" class="w-8 h-8"></i>
+                </div>
+                <h2 class="font-moul text-lg sm:text-xl text-slate-900">វិទ្យាល័យបាភ្នំ • ថ្នាក់ទី 10G</h2>
+                <p class="text-sm sm:text-base font-semibold text-blue-800 mt-1">សូមជ្រើសរើសមុខវិជ្ជារបស់អ្នក ដើម្បីចូលទៅស្រង់ពិន្ទុ</p>
+            </div>
+
+            <!-- Concise Key Guide for Teachers -->
+            <div class="mb-5 glass-card rounded-2xl p-3.5 sm:p-4 border border-white/90">
+                <div class="flex items-center gap-2 text-xs sm:text-sm font-bold text-indigo-950 mb-2.5">
+                    <i data-lucide="compass" class="w-4 h-4 text-indigo-600 shrink-0"></i>
+                    <span>មគ្គុទ្ទេសក៍ណែនាំចំណុចសំខាន់ៗសម្រាប់លោកគ្រូ-អ្នកគ្រូ៖</span>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs text-slate-700 leading-relaxed">
+                    <div class="flex items-start gap-2 bg-white/60 rounded-xl p-2">
+                        <span class="font-bold text-blue-700 shrink-0">១.</span>
+                        <span><strong>ជ្រើសរើសមុខវិជ្ជា៖</strong> ចុចលើមុខវិជ្ជារបស់អ្នក ដើម្បីស្រង់ពិន្ទុ និងទាញយកតែមុខវិជ្ជានោះដាច់ដោយឡែក។</span>
+                    </div>
+                    <div class="flex items-start gap-2 bg-white/60 rounded-xl p-2">
+                        <span class="font-bold text-blue-700 shrink-0">២.</span>
+                        <span><strong>កំណត់ពិន្ទុពេញ៖</strong> លោកគ្រូ-អ្នកគ្រូអាចប្តូរ «ពិន្ទុពេញ (Max)» តាមមុខវិជ្ជា និងតាមខែបានដោយផ្ទាល់។</span>
+                    </div>
+                    <div class="flex items-start gap-2 bg-white/60 rounded-xl p-2">
+                        <span class="font-bold text-blue-700 shrink-0">៣.</span>
+                        <span><strong>រក្សាទុកតាមខែ៖</strong> ពិន្ទុត្រូវបានរក្សាទុកដាច់ដោយឡែកតាមខែនីមួយៗដោយស្វ័យប្រវត្តិ (មិនបាត់បង់)។</span>
+                    </div>
+                    <div class="flex items-start gap-2 bg-white/60 rounded-xl p-2">
+                        <span class="font-bold text-blue-700 shrink-0">៤.</span>
+                        <span><strong>ព្រីន / រូបភាព / Excel / Word / Sheets៖</strong> អាចព្រីន រក្សាទុកជារូបភាព ឬនាំចេញឯកសារបានភ្លាមៗ។</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Subject Cards Grid -->
+            <div id="entry-subject-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3 sm:gap-3.5">
+                <!-- Populated dynamically via JS -->
+            </div>
+
+            <!-- Homeroom All Subjects Option -->
+            <div class="mt-5 pt-4 border-t border-white/70 flex flex-col sm:flex-row items-center justify-between gap-3">
+                <p class="text-xs text-slate-600 font-medium">ទិន្នន័យពិន្ទុតាមមុខវិជ្ជានីមួយៗ ត្រូវបានរក្សាទុកដោយស្វ័យប្រវត្តិ</p>
+                <button onclick="enterWorkspaceWithSubject('ALL')" class="liquid-btn w-full sm:w-auto px-5 py-2.5 rounded-2xl bg-gradient-to-r from-amber-500 to-orange-500 text-white font-bold text-xs sm:text-sm shadow-md shadow-amber-500/25 flex items-center justify-center gap-2">
+                    <i data-lucide="layers" class="w-4 h-4"></i>
+                    <span>តារាងបូកសរុបគ្រប់មុខវិជ្ជា (គ្រូបន្ទុកថ្នាក់)</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Top Navigation & Control Bar (Hidden when printing) -->
+    <header class="no-print glass-header text-slate-900 sticky top-0 z-40">
+        <div class="max-w-[1600px] mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-4">
+            <!-- Title & School Info -->
+            <div class="flex items-center gap-3">
+                <div class="bg-gradient-to-br from-blue-600 to-indigo-600 p-2.5 rounded-2xl shadow-md shadow-blue-500/20 text-white">
+                    <i data-lucide="graduation-cap" class="w-6 h-6"></i>
+                </div>
+                <div>
+                    <h1 class="text-base sm:text-xl font-bold tracking-wide flex flex-wrap items-center gap-2 text-slate-900">
+                        ប្រព័ន្ធស្រង់ពិន្ទុសិស្ស ថ្នាក់ទី 10G
+                        <span class="text-xs bg-blue-600/15 text-blue-900 border border-blue-400/40 font-bold px-2.5 py-0.5 rounded-full">វិទ្យាល័យបាភ្នំ</span>
+                    </h1>
+                    <p class="text-xs text-slate-600 flex items-center gap-2 mt-0.5">
+                        <span id="save-status-badge" class="inline-flex items-center gap-1 text-emerald-700 font-semibold">
+                            <i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i> រក្សាទុកទិន្នន័យដោយស្វ័យប្រវត្តិ
+                        </span>
+                        <span>•</span>
+                        <span>សិស្សសរុប៖ <strong id="header-total-students" class="text-slate-900">50</strong> នាក់</span>
+                    </p>
+                </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="flex flex-wrap items-center gap-2">
+                <!-- Guided Tour Button -->
+                <button id="tour-trigger-btn" onclick="startSubjectGuideTour(true)" class="liquid-btn bg-sky-500/20 hover:bg-sky-500/30 text-sky-950 border border-sky-300/80 text-xs sm:text-sm font-bold px-3 py-2 rounded-2xl shadow-sm transition flex items-center gap-1.5" title="មើលមគ្គុទ្ទេសក៍ប្រាប់ប៊ូតុង និងចំណុចសំខាន់ៗ">
+                    <i data-lucide="help-circle" class="w-4 h-4 text-sky-700"></i>
+                    <span>មគ្គុទ្ទេសក៍</span>
+                </button>
+
+                <!-- Switch Subject Gate Button -->
+                <button id="switch-subject-btn" onclick="openSubjectEntryGate()" class="liquid-btn bg-indigo-600 hover:bg-indigo-500 text-white text-xs sm:text-sm font-semibold px-3.5 py-2 rounded-2xl shadow-sm shadow-indigo-500/20 transition flex items-center gap-1.5">
+                    <i data-lucide="grid" class="w-4 h-4"></i>
+                    <span>ប្តូរមុខវិជ្ជា</span>
+                </button>
+
+                <!-- Logo Upload Toggle -->
+                <label id="logo-upload-btn" class="liquid-btn cursor-pointer bg-white/75 hover:bg-white text-slate-800 text-xs sm:text-sm font-medium px-3 py-2 rounded-2xl border border-white shadow-sm transition flex items-center gap-1.5">
+                    <i data-lucide="image-plus" class="w-4 h-4 text-blue-600"></i>
+                    <span>Logo ក្រសួង</span>
+                    <input type="file" id="logo-upload" accept="image/*" class="hidden" onchange="handleLogoUpload(event)">
+                </label>
+
+                <button id="remove-logo-btn" onclick="removeLogo()" class="liquid-btn hidden bg-rose-500/90 hover:bg-rose-600 text-white text-xs sm:text-sm font-medium px-2.5 py-2 rounded-2xl shadow-sm transition flex items-center gap-1" title="ដក Logo ចេញ">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+
+                <!-- Print Button -->
+                <button id="print-action-btn" onclick="window.print()" class="liquid-btn bg-white/85 hover:bg-white text-slate-900 border border-white text-xs sm:text-sm font-semibold px-3.5 py-2 rounded-2xl shadow-sm transition flex items-center gap-1.5">
+                    <i data-lucide="printer" class="w-4 h-4 text-blue-700"></i>
+                    <span>ព្រីន</span>
+                </button>
+
+                <!-- Save as Image -->
+                <button id="save-image-btn" onclick="exportToImage()" class="liquid-btn bg-purple-600 hover:bg-purple-500 text-white text-xs sm:text-sm font-semibold px-3.5 py-2 rounded-2xl shadow-sm shadow-purple-600/20 transition flex items-center gap-1.5">
+                    <i data-lucide="image-down" class="w-4 h-4"></i>
+                    <span>រក្សាទុកជារូបភាព</span>
+                </button>
+
+                <!-- Export Excel -->
+                <button id="export-excel-btn" onclick="exportToExcel()" class="liquid-btn bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-semibold px-3.5 py-2 rounded-2xl shadow-sm shadow-emerald-600/20 transition flex items-center gap-1.5">
+                    <i data-lucide="file-spreadsheet" class="w-4 h-4"></i>
+                    <span>Excel</span>
+                </button>
+
+                <!-- Export Word -->
+                <button id="export-word-btn" onclick="exportToWord()" class="liquid-btn bg-blue-600 hover:bg-blue-500 text-white text-xs sm:text-sm font-semibold px-3.5 py-2 rounded-2xl shadow-sm shadow-blue-600/20 transition flex items-center gap-1.5">
+                    <i data-lucide="file-text" class="w-4 h-4"></i>
+                    <span>Word</span>
+                </button>
+
+                <!-- Export / Copy for Google Sheets -->
+                <button id="export-sheets-btn" onclick="openGoogleSheetModal()" class="liquid-btn bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs sm:text-sm font-bold px-3.5 py-2 rounded-2xl shadow-sm shadow-amber-500/20 transition flex items-center gap-1.5">
+                    <i data-lucide="table" class="w-4 h-4"></i>
+                    <span>Google Sheets</span>
+                </button>
+
+                <!-- Send to Telegram Group (2 Options Dropdown) -->
+                <div id="telegram-send-dropdown-wrap" class="relative">
+                    <button id="send-telegram-btn" onclick="toggleTelegramMenu(event)" class="liquid-btn bg-sky-500 hover:bg-sky-400 text-white text-xs sm:text-sm font-bold px-3.5 py-2 rounded-2xl shadow-sm shadow-sky-500/25 transition flex items-center gap-1.5">
+                        <i data-lucide="send" class="w-4 h-4"></i>
+                        <span>ផ្ញើទៅ Telegram</span>
+                        <i data-lucide="chevron-down" class="w-3.5 h-3.5"></i>
+                    </button>
+
+                    <!-- 2-Option Glass Menu -->
+                    <div id="telegram-options-menu" class="hidden absolute right-0 mt-2 w-64 rounded-2xl bg-white/95 backdrop-blur-xl border border-sky-200 shadow-2xl p-1.5 z-50 animate-float-in">
+                        <button onclick="sendScoresToTelegram('pdf')" class="liquid-btn w-full text-left px-3 py-2.5 rounded-xl hover:bg-sky-50 transition flex items-center gap-2.5 text-slate-800">
+                            <div class="w-8 h-8 rounded-xl bg-rose-100 text-rose-600 flex items-center justify-center shrink-0">
+                                <i data-lucide="file-text" class="w-4 h-4"></i>
+                            </div>
+                            <div>
+                                <div class="text-xs sm:text-sm font-bold text-slate-900">១. ផ្ញើជាឯកសារ (PDF File)</div>
+                                <div class="text-[11px] text-slate-500">ផ្ញើតារាងពិន្ទុជា File PDF ចូលក្រុម</div>
+                            </div>
+                        </button>
+                        <button onclick="sendScoresToTelegram('text')" class="liquid-btn w-full text-left px-3 py-2.5 rounded-xl hover:bg-sky-50 transition flex items-center gap-2.5 text-slate-800 mt-1">
+                            <div class="w-8 h-8 rounded-xl bg-sky-100 text-sky-600 flex items-center justify-center shrink-0">
+                                <i data-lucide="align-left" class="w-4 h-4"></i>
+                            </div>
+                            <div>
+                                <div class="text-xs sm:text-sm font-bold text-slate-900">២. ផ្ញើជាអក្សរសុទ្ធ (Text)</div>
+                                <div class="text-[11px] text-slate-500">ផ្ញើអត្ថបទបញ្ជីពិន្ទុសិស្សចូលក្រុម</div>
+                            </div>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Filter, Month Tabs & Tools Section (Hidden when printing) -->
+    <section class="no-print max-w-[1600px] mx-auto px-4 pt-5 pb-3">
+        <div class="glass-panel rounded-[28px] p-4 sm:p-5">
+            <!-- Active Subject Info & Max Score Bar (Other subjects hidden until switching) -->
+            <div class="mb-4 pb-4 border-b border-white/70 flex flex-wrap items-center justify-between gap-3">
+                <div class="flex flex-wrap items-center gap-2.5">
+                    <span id="active-mode-badge" class="text-xs sm:text-sm font-bold px-3.5 py-1.5 rounded-2xl bg-indigo-600/15 text-indigo-950 border border-indigo-300/60 flex items-center gap-2">
+                        <i data-lucide="book-open" class="w-4 h-4 text-indigo-700"></i>
+                        <span>កំពុងស្រង់៖ ភាសាខ្មែរ</span>
+                    </span>
+                    <button onclick="openSubjectEntryGate()" class="liquid-btn bg-white/80 hover:bg-white text-indigo-700 border border-indigo-200/80 text-xs font-bold px-3 py-1.5 rounded-2xl shadow-sm flex items-center gap-1">
+                        <i data-lucide="repeat" class="w-3.5 h-3.5"></i>
+                        <span>ប្តូរមុខវិជ្ជាផ្សេង</span>
+                    </button>
+                </div>
+
+                <!-- Direct Max Score Input for Subject Teacher -->
+                <div id="direct-max-score-box" class="flex items-center gap-1.5 bg-white/80 border border-amber-300/80 px-3 py-1.5 rounded-2xl shadow-sm">
+                    <label for="subject-max-input" class="text-xs font-bold text-amber-900">ពិន្ទុពេញ (Max)៖</label>
+                    <input type="number" id="subject-max-input" min="1" max="1000" step="1"
+                        onchange="updateCurrentSubjectMaxScore(this.value)"
+                        class="w-16 text-center font-bold text-sm text-blue-900 bg-white border border-amber-400 rounded-xl px-1.5 py-0.5 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                        title="គ្រូមុខវិជ្ជាអាចវាយបញ្ចូលពិន្ទុពេញនៅទីនេះ (ឧ. 50, 75, 100)">
+                </div>
+            </div>
+
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                
+                <!-- Month Selection Tabs -->
+                <div class="flex-1">
+                    <label class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-2">ជ្រើសរើសខែ / ឆមាស៖</label>
+                    <div id="month-tabs" class="flex flex-wrap gap-1.5">
+                        <!-- Rendered dynamically via JS -->
+                    </div>
+                </div>
+
+                <!-- Academic Year & Search & Manage -->
+                <div class="flex flex-wrap items-end gap-2.5">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">ឆ្នាំសិក្សា</label>
+                        <input type="text" id="academic-year-input" value="២០២៦ - ២០២៧" onchange="updateAcademicYear(this.value)" class="bg-white/80 border border-white rounded-2xl px-3 py-1.5 text-sm font-medium w-36 shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">ស្វែងរកឈ្មោះសិស្ស</label>
+                        <div class="relative">
+                            <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-2.5"></i>
+                            <input type="text" id="search-input" oninput="filterStudents()" placeholder="វាយឈ្មោះសិស្ស..." class="bg-white/80 border border-white rounded-2xl pl-9 pr-3 py-1.5 text-sm w-48 shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+                        </div>
+                    </div>
+
+                    <button onclick="openAddStudentModal()" class="liquid-btn bg-white/80 hover:bg-white text-indigo-700 border border-white font-semibold text-sm px-3.5 py-1.5 rounded-2xl shadow-sm transition flex items-center gap-1.5">
+                        <i data-lucide="user-plus" class="w-4 h-4"></i>
+                        <span>បន្ថែមសិស្ស</span>
+                    </button>
+
+                    <button onclick="openSubjectSettingsModal()" class="liquid-btn bg-white/80 hover:bg-white text-slate-700 border border-white font-semibold text-sm px-3.5 py-1.5 rounded-2xl shadow-sm transition flex items-center gap-1.5" title="កំណត់មេគុណ ឬពិន្ទុអតិបរមា">
+                        <i data-lucide="sliders-horizontal" class="w-4 h-4"></i>
+                        <span>មុខវិជ្ជា</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Quick Summary Stats Bar -->
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-4 pt-4 border-t border-white/70">
+                <div class="glass-card rounded-2xl p-3 flex items-center justify-between">
+                    <div>
+                        <p class="text-xs text-blue-700 font-semibold">សិស្សសរុប</p>
+                        <p class="text-xl font-bold text-blue-950" id="stat-total">50 នាក់</p>
+                    </div>
+                    <div class="bg-blue-500/15 p-2.5 rounded-2xl text-blue-700"><i data-lucide="users" class="w-5 h-5"></i></div>
+                </div>
+                <div class="glass-card rounded-2xl p-3 flex items-center justify-between">
+                    <div>
+                        <p class="text-xs text-emerald-700 font-semibold" id="stat-passed-label">ជាប់មធ្យមភាគ (≥ 50%)</p>
+                        <p class="text-xl font-bold text-emerald-950" id="stat-passed">0 នាក់</p>
+                    </div>
+                    <div class="bg-emerald-500/15 p-2.5 rounded-2xl text-emerald-700"><i data-lucide="award" class="w-5 h-5"></i></div>
+                </div>
+                <div class="glass-card rounded-2xl p-3 flex items-center justify-between">
+                    <div>
+                        <p class="text-xs text-amber-700 font-semibold" id="stat-failed-label">ធ្លាក់មធ្យមភាគ (< 50%)</p>
+                        <p class="text-xl font-bold text-amber-950" id="stat-failed">0 នាក់</p>
+                    </div>
+                    <div class="bg-amber-500/15 p-2.5 rounded-2xl text-amber-700"><i data-lucide="alert-circle" class="w-5 h-5"></i></div>
+                </div>
+                <div class="glass-card rounded-2xl p-3 flex items-center justify-between">
+                    <div>
+                        <p class="text-xs text-purple-700 font-semibold">ចំណាត់ថ្នាក់លេខ ១</p>
+                        <p class="text-sm font-bold text-purple-950 truncate max-w-[140px]" id="stat-top1">-</p>
+                    </div>
+                    <div class="bg-purple-500/15 p-2.5 rounded-2xl text-purple-700"><i data-lucide="trophy" class="w-5 h-5"></i></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Main Printable Document & Score Table Container -->
+    <main class="max-w-[1600px] mx-auto px-4 pb-12">
+        <div id="printable-area" class="print-container glass-panel rounded-[28px] p-4 sm:p-6">
+            
+            <!-- Official Cambodian Administrative Header (Visible on screen & print) -->
+            <div class="mb-5 pb-4 border-b border-slate-300/80">
+                <div class="flex flex-col sm:flex-row justify-between items-start gap-4">
+                    <!-- Left: Ministry & School + Optional Logo -->
+                    <div class="flex items-center gap-3.5">
+                        <div id="logo-preview-container" class="hidden shrink-0">
+                            <img id="ministry-logo-img" src="" alt="Logo ក្រសួងអប់រំ" class="w-16 h-16 sm:w-20 sm:h-20 object-contain rounded-xl">
+                        </div>
+                        <div class="leading-relaxed">
+                            <div class="font-moul text-xs sm:text-sm text-slate-900">ក្រសួងអប់រំ យុវជន និងកីឡា</div>
+                            <div class="text-xs sm:text-sm font-bold text-slate-800">មន្ទីរអប់រំ យុវជន និងកីឡា ខេត្តព្រៃវែង</div>
+                            <div class="text-xs sm:text-base font-extrabold text-blue-900">វិទ្យាល័យបាភ្នំ</div>
+                        </div>
+                    </div>
+
+                    <!-- Right: Kingdom of Cambodia Motto -->
+                    <div class="text-left sm:text-center self-end sm:self-start leading-relaxed">
+                        <div class="font-moul text-xs sm:text-sm text-slate-900">ព្រះរាជាណាចក្រកម្ពុជា</div>
+                        <div class="font-moul text-xs sm:text-sm text-slate-900">ជាតិ សាសនា ព្រះមហាក្សត្រ</div>
+                        <div class="text-xs text-slate-500 tracking-widest mt-0.5">***</div>
+                    </div>
+                </div>
+
+                <!-- Document Center Title -->
+                <div class="text-center mt-4">
+                    <h2 class="font-moul text-sm sm:text-lg text-slate-900">
+                        តារាងស្រង់ពិន្ទុ<span id="doc-subject-title" class="text-blue-900">មុខវិជ្ជា ភាសាខ្មែរ </span>ប្រចាំខែ <span id="doc-month-title" class="text-indigo-900">មករា</span>
+                    </h2>
+                    <p class="text-xs sm:text-sm font-bold text-slate-700 mt-1">
+                        ថ្នាក់ទី 10G &nbsp;•&nbsp; ឆ្នាំសិក្សា <span id="doc-year-title">២០២៦ - ២០២៧</span>
+                    </p>
+                </div>
+            </div>
+
+            <!-- Score Table Wrapper -->
+            <div id="score-table-wrapper" class="table-container overflow-x-auto max-h-[68vh] border border-white/80 rounded-2xl bg-white/75 shadow-inner">
+                <table id="score-table" class="w-full text-xs sm:text-sm text-left border-collapse">
+                    <thead class="bg-slate-800/95 backdrop-blur-md text-white sticky top-0 z-20 select-none">
+                        <tr id="table-header-row">
+                            <!-- Headers generated dynamically -->
+                        </tr>
+                    </thead>
+                    <tbody id="table-body" class="divide-y divide-slate-200/80 bg-transparent">
+                        <!-- Student rows generated dynamically -->
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Official Signature Footer (Visible on screen & print) -->
+            <div class="mt-8 pt-4 grid grid-cols-1 sm:grid-cols-3 gap-6 text-center text-xs sm:text-sm text-slate-800">
+                <div>
+                    <div>បានឃើញ និងឯកភាព</div>
+                    <div class="font-moul mt-1 text-slate-900">នាយកវិទ្យាល័យបាភ្នំ</div>
+                    <div class="h-14"></div>
+                </div>
+                <div class="hidden sm:block"></div>
+                <div>
+                    <div>ថ្ងៃ................ខែ............ឆ្នាំ............ព.ស. ២៥៦...</div>
+                    <div>បាភ្នំ, ថ្ងៃទី.......ខែ..............ឆ្នាំ ២០២...</div>
+                    <div id="doc-signer-role" class="font-moul mt-1 text-slate-900">គ្រូបង្រៀនមុខវិជ្ជា ភាសាខ្មែរ</div>
+                    <div class="h-14"></div>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- Guided Tour Popover for Each Button & Key Feature -->
+    <div id="guided-tour-backdrop" class="no-print hidden fixed inset-0 z-50 bg-slate-950/35 transition-opacity"></div>
+    <div id="guided-tour-popover" class="no-print hidden fixed z-[70] max-w-sm w-[calc(100%-2rem)] tour-popover-card rounded-[26px] p-5 animate-float-in">
+        <div class="flex items-start justify-between gap-3 mb-2">
+            <div class="flex items-center gap-2">
+                <span id="tour-step-badge" class="text-[11px] font-extrabold px-2.5 py-1 rounded-full bg-blue-600 text-white">១ / ៨</span>
+                <h4 id="tour-step-title" class="text-sm sm:text-base font-bold text-slate-950">ចំណងជើងមុខងារ</h4>
+            </div>
+            <button onclick="closeGuidedTour()" class="liquid-btn text-slate-600 hover:text-slate-950 p-1 rounded-full" title="បិទមគ្គុទ្ទេសក៍">
+                <i data-lucide="x" class="w-4 h-4"></i>
+            </button>
+        </div>
+        <p id="tour-step-desc" class="text-xs sm:text-sm text-slate-800 font-medium leading-relaxed mb-4"></p>
+        <div class="flex items-cen
